@@ -16,20 +16,26 @@ before its first deploy:
 wrangler d1 create shopify-react-router-starter-staging
 # paste the returned database_id into wrangler.staging.jsonc's d1_databases entry
 wrangler secret put SHOPIFY_API_SECRET --config wrangler.staging.jsonc
+wrangler secret put NOTIFICATIONS_INGEST_TOKEN --config wrangler.staging.jsonc
 
 # Production
 wrangler d1 create shopify-react-router-starter
 # paste the returned database_id into wrangler.production.jsonc's d1_databases entry
 wrangler secret put SHOPIFY_API_SECRET --config wrangler.production.jsonc
+wrangler secret put NOTIFICATIONS_INGEST_TOKEN --config wrangler.production.jsonc
 ```
 
-`SHOPIFY_API_KEY`, `SCOPES`, `SHOPIFY_APP_URL`, and `NODE_ENV` are plain `vars` already committed
-in each wrangler file. `SHOPIFY_API_SECRET` is the only value set out-of-band, since it's a real
+`SHOPIFY_API_KEY`, `SCOPES`, `SHOPIFY_APP_URL`, `NODE_ENV`, and `NOTIFICATIONS_SHOP_EMAIL_URL` are plain `vars` already committed
+in each wrangler file. `SHOPIFY_API_SECRET` is set out-of-band, since it's a real
 secret (it signs/verifies webhook HMACs and OAuth callbacks). Each deployed file lists it under
 `secrets.required`, so `wrangler deploy` fails while it is unset. Production also has optional
 `POSTHOG_API_HOST` and `POSTHOG_PROJECT_API_KEY` vars; leave them blank to keep PostHog off. To
 add a new variable or secret, see
 [environment-variables.md](./environment-variables.md#staging-and-production).
+
+`NOTIFICATIONS_INGEST_TOKEN` is the bearer token for the `shopify-apps-notifications` worker (ask a
+project owner for it). It is set out-of-band and is under `secrets.required`, so a deploy fails
+without it.
 
 Once a custom domain is decided for an environment, uncomment and fill in that file's `routes`
 block and update its `SHOPIFY_APP_URL` var to match (both files deploy to their `*.workers.dev`
